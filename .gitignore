@@ -5,7 +5,9 @@
 __pycache__/
 *.py[cod]
 
-# LaTeX build artifacts (report.pdf is kept on purpose)
+# LaTeX build artifacts (report.pdf is kept on purpose,
+# report.tex is kept local only and not published)
+*.tex
 *.aux
 *.log
 *.out

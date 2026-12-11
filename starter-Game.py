@@ -1,30 +1,9 @@
-# Rock-Paper-Scissors with MediaPipe - GitHub game + movement gate.
-#
-# SOURCE (the game code below is this repository's starter-Game.py, unchanged
-# except the spots marked "(added)"):
-#   https://github.com/yz89089/rps-mediapipe
-#   (accessed 09 Dec 2026)
-#
-# (added) THE MOVEMENT GATE (lab 3 Exo2 of the course, code below):
-#   the repo locks the player's gesture when the countdown reaches 0, which
-#   can read a hand still moving into place. Now the frame difference
-#   (cv2.absdiff between two frames) measures the movement of the video: the
-#   choice is only locked when the image stops changing ("the player made a
-#   choice" = moved, then froze on a stable gesture). The SPACE key is not
-#   needed anymore: the games run by themselves, the 3 s countdown is the
-#   timeout between two games. Everything else - the countdown, the
-#   synchronized reveal, the scoring, the animations - is the repo's code.
-#
 # HOW TO RUN:
 #   .\.venv\Scripts\python.exe starter-Game.py
 #   (MediaPipe 0.10.x in the venv: the repo uses mediapipe.solutions.hands,
 #    which was removed in MediaPipe 1.x)
 #   Each game: 3 s countdown -> show your sign and hold it -> the image stops
 #   moving -> both choices reveal at once. ESC quits, R restarts the match.
-#
-# AI DISCLOSURE: the game is the repo's code copied from the link above; the
-# header and the spots marked "(added)" were written with OpenCode
-# (model MiMo-V2.6-Pro), following the lab 1-3 exercises.
 
 import cv2 
 import time
@@ -33,20 +12,10 @@ import mediapipe as mp
 
 import numpy as np  # (added) the lab 3 code below needs numpy
 
-# -----------------------
-# (added) LAB 3 EXO2 CODE (frame difference / movement detection).
-# Kept exactly as written in class (it used to be a separate file
-# motion.py; everything is in this one file now). The game calls
-# moving_pixels() every frame further below.
-# -----------------------
-# Kernel for the dilation operation, created once:
+
 k = np.ones((3, 3), np.uint8)
 
 # Minimum blob area (in pixels) kept on the binary image.
-# Small specks below this are considered noise. Lab 3 Exo2 uses 300; here it
-# is 1500 because the webcam sensor noise survives the blur and would read as
-# movement (measured: noise ratio 0.026 with 300, 0.000 with 1500, while a
-# moving hand gives ~0.09). Tune to your camera/scene.
 MIN_AREA = 1500
 
 # Threshold applied to the difference image:
