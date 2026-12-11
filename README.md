@@ -26,6 +26,8 @@ python -m venv .venv
 
 Each game: 3 s countdown → show your sign and hold it → when the image stops moving, both choices reveal at once. `ESC` quits, `R` restarts the match.
 
+Every run is also recorded to `recording_<date>_<time>.mp4` (written by `cv2.VideoWriter` in `show()`), so you get the exact OpenCV output without any screen-recording software.
+
 ## AI disclosure
 
 The game is the repo's code copied from the link above; the header and the spots marked `(added)` were written with OpenCode (model MiMo-V2.6-Pro), following the lab 1–3 exercises.

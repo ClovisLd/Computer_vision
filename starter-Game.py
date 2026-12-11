@@ -266,6 +266,24 @@ cap = cv2.VideoCapture(0)
 prev = time.time()
 fps = 0
 
+# (added) screen recording: every frame shown in the "RPS" window is also written
+# to recording_<date>_<time>.mp4 next to this script. No screen-recorder needed:
+# show() below replaces the plain cv2.imshow calls.
+rec = None
+rec_path = time.strftime("recording_%Y-%m-%d_%H%M%S.mp4")
+
+def show(frame):
+    global rec
+    if rec is None:
+        h, w = frame.shape[:2]
+        rec_fps = cap.get(cv2.CAP_PROP_FPS)
+        if not rec_fps or rec_fps < 5 or rec_fps > 60:
+            rec_fps = 30.0
+        rec = cv2.VideoWriter(rec_path, cv2.VideoWriter_fourcc(*'mp4v'), rec_fps, (w, h))
+        print(f"(added) recording video to {rec_path}")
+    cv2.imshow("RPS", frame)
+    rec.write(frame)
+
 try:
     while True:
         ret, frame = cap.read()
@@ -307,7 +325,7 @@ try:
             final = "MATCH WIN!" if player_score > computer_score else "MATCH LOSE!"
             draw_center_text(frame, final, (0,255,0) if player_score>computer_score else (0,0,255), 2.2, 5, dy=-40)
             draw_center_text(frame, "Press R to restart, ESC to quit", (255,255,255), 0.9, 2, dy=40)
-            cv2.imshow("RPS", frame)
+            show(frame)
             key = cv2.waitKey(5) & 0xFF
             if key == 27: break
             if key in (ord('r'), ord('R')):
@@ -342,7 +360,7 @@ try:
                 hold_start = time.time()
                 state = 'holding'  # (added) lab 3: wait for the movement gate
 
-            cv2.imshow("RPS", frame)
+            show(frame)
             if cv2.waitKey(5) & 0xFF == 27: break
 
         # (added) lab 3: the countdown is over. The frame difference waits
@@ -367,7 +385,7 @@ try:
 
             hint = 'Hold your sign still...' if moved else 'Show your sign!'
             draw_center_text(frame, hint, (255,255,255), 1.2, 2, dy=60)
-            cv2.imshow("RPS", frame)
+            show(frame)
             if cv2.waitKey(5) & 0xFF == 27: break
 
         elif state == 'reveal':
@@ -375,7 +393,7 @@ try:
             draw_choice_block(frame, f"CPU: {computer_choice.upper()}", 'right')
             draw_center_text(frame, "SHOOT!", (255,255,255), 1.4, 3, dy=60)
 
-            cv2.imshow("RPS", frame)
+            show(frame)
             if cv2.waitKey(5) & 0xFF == 27: break
 
             if time.time() - reveal_time >= 0.8:
@@ -391,7 +409,7 @@ try:
             draw_choice_block(frame, f"CPU: {computer_choice.upper()}", 'right')
             win_lose_flash(frame, result, t0)
 
-            cv2.imshow("RPS", frame)
+            show(frame)
             key = cv2.waitKey(5) & 0xFF
             if key == 27: break
             if time.time() - t0 > SHOW_RESULT_SEC:
@@ -399,5 +417,8 @@ try:
 
 finally:
     cap.release()
+    if rec is not None:  # (added) finish the recording
+        rec.release()
+        print(f"(added) video saved to {rec_path}")
     cv2.destroyAllWindows()
     hands.close()
